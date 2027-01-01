@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a1f2b">
+<title>Coordinamento – quadro generale</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f4f7;--card:#fff;--ink:#12202f;--muted:#5b6b7c;--acc:#7a1f2b;--blu:#0b4f8a;--ok:#0d7549;--warn:#9c5100;--err:#b02a22;--line:#d9dfe6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#1a2029;--ink:#e8eef5;--muted:#9aa9b8;--acc:#c65a68;--blu:#5aa6ff;--ok:#55c993;--warn:#ffb562;--err:#ff8f86;--line:#2a3340}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+header{background:var(--acc);color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:22px;line-height:1.15}
+header p{margin:4px 0 0;opacity:.9;font-size:14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:9px 14px;font-size:15px}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav button .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--err);color:#fff;font-size:12px}
+main{padding:12px;max-width:760px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+h2{font-size:17px;margin:0 0 10px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi div{background:var(--bg);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:22px;line-height:1.1}
+.kpi small{color:var(--muted);font-size:12px}
+.bar{margin:10px 0}
+.bar .t{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.bar .t b{white-space:nowrap}
+.bar .g{height:12px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:4px}
+.bar .g i{display:block;height:100%;background:var(--blu)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+tfoot td{font-weight:700}
+.scroll{overflow-x:auto}
+small,.mut{color:var(--muted)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+.cont{border-left:4px solid var(--err);padding:8px 10px;margin:8px 0;background:var(--bg);border-radius:8px;font-size:14px}
+.cont b{display:block;margin-bottom:2px}
+.pref{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pref:last-child{border-bottom:0}
+.vuoto{padding:30px 16px;text-align:center;color:var(--muted)}
+.stato{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 10px}
+</style>
+</head>
+<body>
+<header><h1 id="titolo">Quadro generale</h1><p id="sotto">Coordinamento della lista</p></header>
+<div id="senza" class="vuoto" hidden>Apri questa pagina inquadrando il QR master generato dall'app sul Mac. Custodiscilo: contiene le chiavi di tutte le sezioni.</div>
+<div id="app" hidden>
+<nav id="schede">
+  <button data-p="tot" aria-selected="true">Totali</button>
+  <button data-p="sez">Sezioni</button>
+  <button data-p="aff">Affluenza</button>
+  <button data-p="pre">Preferenze</button>
+  <button data-p="con">Contestazioni<span class="n" id="n-con" hidden></span></button>
+</nav>
+<main>
+  <div class="stato" id="stato">Caricamento…</div>
+  <section id="tot" class="on"></section>
+  <section id="sez"></section>
+  <section id="aff"></section>
+  <section id="pre"></section>
+  <section id="con"></section>
+</main>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec64 = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const mem = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+const pct = (a, b) => b ? (a * 100 / b).toFixed(1).replace('.', ',') + '%' : '–';
+const ora = ts => new Date(ts).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+
+let cfg = null;
+const h = location.hash.slice(1);
+if (h.startsWith('m=')) { try { cfg = JSON.parse(new TextDecoder().decode(dec64(h.slice(2)))); mem.set('master', cfg) } catch {} }
+if (!cfg) cfg = mem.get('master', null);
+if (!cfg || !cfg.g || !cfg.k) $('senza').hidden = false; else start();
+
+function start() {
+  $('app').hidden = false;
+  $('titolo').textContent = 'Comune di ' + cfg.c + ' · quadro generale';
+  const liste = cfg.l.map(([n, nome, sindaco, cand]) => ({n, nome, sindaco, cand}));
+  const sezioni = Array.from({length: cfg.ns || Math.max(...Object.keys(cfg.k).map(Number))}, (_, i) => i + 1);
+  const API = `https://api.github.com/repos/${cfg.g.o}/${cfg.g.r}/issues/${cfg.g.n}/comments`;
+  const H = {'Authorization': 'Bearer ' + cfg.g.t, 'Accept': 'application/vnd.github+json'};
+  const P = 'master:' + cfg.g.r + cfg.g.n + ':';
+  let messaggi = mem.get(P + 'msg', []);     // messaggi decifrati
+  let ultimoId = mem.get(P + 'ultimo', 0);
+  let chiavi = null;
+  const pronte = Promise.all(Object.entries(cfg.k).map(async ([s, k]) => [+s, await crypto.subtle.importKey('raw', dec64(k), 'AES-GCM', false, ['decrypt'])])).then(a => chiavi = a);
+
+  for (const b of document.querySelectorAll('#schede button')) b.onclick = () => {
+    for (const x of document.querySelectorAll('#schede button')) x.setAttribute('aria-selected', x === b);
+    for (const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id === b.dataset.p);
+  };
+
+  async function apri(testo) {
+    let b; try { b = JSON.parse(testo) } catch { return null }
+    if (!b.i || !b.d) return null;
+    for (const [s, k] of chiavi) {
+      try {
+        const chiaro = await crypto.subtle.decrypt({name: 'AES-GCM', iv: dec64(b.i)}, k, dec64(b.d));
+        return {s, ...JSON.parse(new TextDecoder().decode(chiaro))};
+      } catch {}
+    }
+    return null;
+  }
+
+  async function aggiorna() {
+    try {
+      await pronte;
+      let pagina = 1, nuovi = 0;
+      while (pagina <= 20) {
+        const r = await fetch(`${API}?per_page=100&page=${pagina}`, {headers: H, cache: 'no-store'});
+        if (!r.ok) throw new Error(r.status === 401 ? 'token non valido o scaduto' : 'GitHub ha risposto ' + r.status);
+        const el = await r.json();
+        for (const c of el) {
+          if (c.id <= ultimoId) continue;
+          ultimoId = c.id;
+          if ((c.body || '').startsWith('OK ')) continue;
+          const m = await apri(c.body || '');
+          if (m && !messaggi.some(x => x.m === m.m && x.s === m.s)) { messaggi.push(m); nuovi++ }
+        }
+        if (el.length < 100) break;
+        pagina++;
+      }
+      mem.set(P + 'msg', messaggi); mem.set(P + 'ultimo', ultimoId);
+      $('stato').innerHTML = `Aggiornato alle ${ora(Date.now())}${nuovi ? ` · <span class="ok">${nuovi} nuovi</span>` : ''} · si aggiorna da solo`;
+      disegna();
+    } catch (e) { $('stato').innerHTML = `<span class="err">Aggiornamento non riuscito: ${esc(e.message || 'rete assente')}. Riprovo tra poco.</span>` }
+  }
+
+  function stati() {
+    const st = {};
+    for (const s of sezioni) st[s] = {s, aff: {}, isc: null, vot: null, sp: null, pref: {}, cont: [], ultimo: 0};
+    for (const m of messaggi.slice().sort((a, b) => a.ts - b.ts)) {
+      const x = st[m.s] || (st[m.s] = {s: m.s, aff: {}, isc: null, vot: null, sp: null, pref: {}, cont: [], ultimo: 0});
+      if (m.i) x.isc = m.i;
+      if (m.t === 'affluenza' && m.o) { x.aff[m.o] = m.v; x.vot = Math.max(x.vot || 0, m.v) }
+      if (m.t === 'parziale' && !(x.sp && x.sp.t === 'finale')) x.sp = m;
+      if (m.t === 'finale') { x.sp = m; if (m.v) x.vot = m.v }
+      if (m.t === 'preferenze') x.pref = m.p || {};
+      if (m.t === 'contestazione') x.cont.push(m);
+      x.ultimo = Math.max(x.ultimo, m.ts);
+    }
+    return Object.values(st).sort((a, b) => a.s - b.s);
+  }
+
+  function disegna() {
+    const S = stati();
+    const conSp = S.filter(x => x.sp);
+    const votiL = Object.fromEntries(liste.map(l => [l.n, conSp.reduce((a, x) => a + (+(x.sp.l || {})[l.n] || 0), 0)]));
+    const validi = Object.values(votiL).reduce((a, b) => a + b, 0);
+    const schede = conSp.reduce((a, x) => a + (x.sp.sc || 0), 0);
+    const fin = conSp.filter(x => x.sp.t === 'finale').length;
+    const cont = S.flatMap(x => x.cont);
+    const isc = S.reduce((a, x) => a + (x.isc || 0), 0);
+    const vot = S.reduce((a, x) => a + (x.vot || 0), 0);
+    const ordinate = liste.slice().sort((a, b) => votiL[b.n] - votiL[a.n]);
+
+    $('tot').innerHTML = `<div class="card"><div class="kpi">
+        <div><b>${conSp.length}/${sezioni.length}</b><small>sezioni con spoglio · ${fin} finali</small></div>
+        <div><b>${schede}</b><small>schede scrutinate</small></div>
+        <div><b class="${cont.length ? 'err' : ''}">${cont.length}</b><small>contestazioni</small></div></div></div>
+      <div class="card"><h2>Voti ai candidati sindaco</h2>
+        ${ordinate.map(l => `<div class="bar"><div class="t"><span>${esc(l.sindaco)} <small>· ${esc(l.nome)}</small></span><b>${votiL[l.n]} · ${pct(votiL[l.n], validi)}</b></div><div class="g"><i style="width:${validi ? votiL[l.n] * 100 / validi : 0}%"></i></div></div>`).join('')}
+        ${validi && ordinate.length > 1 ? `<small>Distacco: ${votiL[ordinate[0].n] - votiL[ordinate[1].n]} voti. Dati dei rappresentanti, non ufficiali.</small>` : '<small>Nessun dato di spoglio ancora.</small>'}
+      </div>
+      <div class="card"><h2>Affluenza comunicata</h2><div class="kpi">
+        <div><b>${vot || '–'}</b><small>votanti</small></div><div><b>${isc || '–'}</b><small>iscritti comunicati</small></div><div><b>${isc ? pct(vot, isc) : '–'}</b><small>affluenza</small></div></div></div>`;
+
+    $('sez').innerHTML = `<div class="card"><h2>Spoglio per sezione</h2><div class="scroll"><table>
+      <thead><tr><th>Sez.</th><th>Schede</th>${liste.map(l => `<th>${esc(l.sindaco.split(' ')[0])}</th>`).join('')}<th>Bianche</th><th>Nulle</th><th>Stato</th></tr></thead>
+      <tbody>${S.map(x => x.sp ? `<tr><td>${x.s}</td><td>${x.sp.sc || 0}</td>${liste.map(l => `<td><b>${(x.sp.l || {})[l.n] || 0}</b></td>`).join('')}<td>${x.sp.b || 0}</td><td>${x.sp.n || 0}</td><td class="${x.sp.t === 'finale' ? 'ok' : 'warn'}">${x.sp.t === 'finale' ? 'finale' : 'parz.'} ${ora(x.sp.ts)}</td></tr>`
+        : `<tr><td>${x.s}</td><td colspan="${liste.length + 4}" class="mut" style="text-align:left">nessun dato</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Tot.</td><td>${schede}</td>${liste.map(l => `<td>${votiL[l.n]}</td>`).join('')}<td>${conSp.reduce((a, x) => a + (x.sp.b || 0), 0)}</td><td>${conSp.reduce((a, x) => a + (x.sp.n || 0), 0)}</td><td></td></tr></tfoot>
+      </table></div></div>`;
+
+    const ore = [['12', 'Ore 12'], ['19', 'Ore 19'], ['23', 'Ore 23'], ['chiusura', 'Chius.']];
+    $('aff').innerHTML = `<div class="card"><h2>Votanti per sezione</h2><div class="scroll"><table>
+      <thead><tr><th>Sez.</th><th>Iscritti</th>${ore.map(o => `<th>${o[1]}</th>`).join('')}</tr></thead>
+      <tbody>${S.map(x => `<tr><td>${x.s}</td><td>${x.isc || '–'}</td>${ore.map(([k]) => `<td>${x.aff[k] != null ? `<b>${x.aff[k]}</b>${x.isc ? `<br><small>${pct(x.aff[k], x.isc)}</small>` : ''}` : '–'}</td>`).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><td>Tot.</td><td>${isc || '–'}</td>${ore.map(([k]) => { const v = S.filter(x => x.aff[k] != null); return `<td>${v.length ? v.reduce((a, x) => a + x.aff[k], 0) : '–'}<br><small>${v.length}/${sezioni.length}</small></td>` }).join('')}</tr></tfoot>
+      </table></div></div>`;
+
+    $('pre').innerHTML = liste.map(l => {
+      const righe = l.cand.map((c, j) => ({c, v: S.reduce((a, x) => a + (+x.pref[l.n + '.' + (j + 1)] || 0), 0)})).sort((a, b) => b.v - a.v);
+      return `<div class="card"><h2>Lista ${l.n} – ${esc(l.nome)}</h2>${righe.map((r, i) => `<div class="pref"><span>${i + 1}. ${esc(r.c)}</span><b>${r.v}</b></div>`).join('')}</div>`;
+    }).join('') + '<small>Somma delle preferenze comunicate dalle sezioni.</small>';
+
+    $('con').innerHTML = cont.length ? `<div class="card"><h2>Contestazioni segnalate</h2>${cont.slice().sort((a, b) => b.ts - a.ts).map(c => `<div class="cont"><b>Sezione ${c.s} · ${ora(c.ts)}</b>${esc(c.x || '')}</div>`).join('')}</div>` : '<div class="card vuoto">Nessuna contestazione segnalata.</div>';
+    $('n-con').hidden = !cont.length; $('n-con').textContent = cont.length;
+  }
+
+  disegna();
+  aggiorna();
+  setInterval(aggiorna, 20000);
+  addEventListener('online', aggiorna);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna() });
+}
+}
+</script>
+</body>
+</html>
