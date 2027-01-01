@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b4f8a">
-<title>Comunicazioni della sezione</title>
+<title>Rilevazioni del rappresentante di lista</title>
 <style>
 :root{color-scheme:light dark;--bg:#f2f4f7;--card:#fff;--ink:#12202f;--muted:#5b6b7c;--blu:#0b4f8a;--ok:#0d7549;--warn:#9c5100;--err:#b02a22;--line:#d9dfe6}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#1a2029;--ink:#e8eef5;--muted:#9aa9b8;--blu:#2f7fd0;--ok:#55c993;--warn:#ffb562;--err:#ff8f86;--line:#2a3340}}
@@ -37,18 +37,54 @@ input[type=number]{width:110px;font-size:20px;padding:8px 10px;border:1px solid 
 .esito{margin-top:8px;font-size:15px}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
 .lista h3{margin:6px 0 2px;font-size:16px}
-.log div{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;display:flex;justify-content:space-between;gap:8px}
+#l-elenco>div{padding:10px 0;border-bottom:1px solid var(--line);font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#l-elenco>div:last-child{border-bottom:0}
+#l-elenco>div>span:last-child{flex:none;white-space:nowrap;font-weight:600}
 .vuoto{padding:30px 16px;text-align:center;color:var(--muted)}
+#pick,#pick2{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9;display:flex;align-items:flex-end}
+#pick[hidden],#pick2[hidden]{display:none}
+#pick .foglio,#pick2 .foglio{background:var(--card);width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 22px}
+#pick h2,#pick2 h2{margin:0 0 2px}
+.griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.griglia button{min-height:56px;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.2}
+.griglia button b{display:inline-block;min-width:26px;color:var(--blu)}
+.griglia button.on{background:var(--blu);color:#fff;border-color:var(--blu)}
+.griglia button.on b{color:#fff}
+.azioni{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.azioni button{padding:15px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px}
+.azioni .conf{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+.riga{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.riga button{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.sw{display:flex;gap:8px;align-items:center;font-size:15px}
+.sw input{width:22px;height:22px}
+.vl{border-bottom:1px solid var(--line);padding:10px 0}
+.vl h3{margin:0 0 8px;font-size:16px}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tg button{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.tg button.on{background:var(--blu);color:#fff;border-color:var(--blu)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 10px;margin:6px 6px 0 0;font-size:14px}
+.chip button{border:0;background:none;color:var(--err);font-size:16px;padding:0 2px}
+.verd{border-radius:12px;padding:12px;margin-top:4px}
+.verd.valida{background:rgba(13,117,73,.12)}.verd.nulla{background:rgba(176,42,34,.12)}.verd.bianca{background:rgba(90,110,130,.15)}
+.verd b.big{font-size:20px;display:block;margin-bottom:4px}
+.verd ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.rif{font-size:12px;color:var(--muted);margin-top:6px}
+.dec{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.dec button{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.dec button.on{background:var(--ink);color:var(--bg)}
+.alert{border:2px solid var(--err);border-radius:12px;padding:10px;margin-top:8px;font-size:15px}
+.okbox{border:2px solid var(--ok);border-radius:12px;padding:10px;margin-top:8px;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1 id="titolo">Comunicazioni della sezione</h1><p id="sotto">Ufficio elettorale comunale</p></header>
-<div id="senza" class="vuoto" hidden>Apri questa pagina inquadrando il QR code che ti ha dato l'ufficio elettorale: contiene il collegamento della tua sezione.</div>
+<header><h1 id="titolo">Rilevazioni di sezione</h1><p id="sotto">Rappresentante di lista</p></header>
+<div id="senza" class="vuoto" hidden>Apri questa pagina inquadrando il QR code che ti ha dato il coordinamento della lista: contiene il collegamento della tua sezione.</div>
 <div id="app" hidden>
 <nav id="schede">
   <button data-p="aff" aria-selected="true">Affluenza</button>
   <button data-p="par">Spoglio</button>
+  <button data-p="ver">Verifica scheda</button>
   <button data-p="fin">Risultati finali</button>
   <button data-p="pre">Preferenze</button>
   <button data-p="log">Invii</button>
@@ -67,16 +103,49 @@ input[type=number]{width:110px;font-size:20px;padding:8px 10px;border:1px solid 
 <section id="par">
   <div class="card">
     <h2>Spoglio in corso</h2>
-    <small>Conta con i pulsanti o scrivi i numeri; invia un aggiornamento quando vuoi (ad esempio ogni 50 schede).</small>
+    <small>A ogni scheda letta dal presidente premi + sulla lista: si aprono i candidati per segnare le preferenze lette. Invia un aggiornamento ogni 30–50 schede.</small>
+    <div class="riga"><label class="sw" style="border:0;padding:0"><input type="checkbox" id="p-chiedi" checked> Preferenze a ogni voto di lista</label><button id="p-annulla">↶ Annulla ultima</button></div>
     <div id="p-liste"></div>
     <label><span><b>Schede scrutinate</b></span><b id="p-tot">0</b></label>
     <button class="invia" id="p-invia">Invia l'aggiornamento</button>
     <div class="esito" id="p-esito"></div>
+    <div class="esito" id="p-esito2"></div>
+    <small id="p-pref"></small>
   </div>
 </section>
+<div id="pick" hidden><div class="foglio">
+  <h2 id="k-tit"></h2><small id="k-sot"></small>
+  <div class="griglia" id="k-griglia"></div>
+  <div class="azioni"><button id="k-no">Annulla</button><button class="conf" id="k-ok">Conferma</button></div>
+</div></div>
+<section id="ver">
+  <div class="card">
+    <h2>Com'è segnata la scheda?</h2>
+    <small>Descrivi ciò che vedi mentre il presidente la mostra: il risultato si aggiorna subito, con le regole del manuale del Ministero.</small>
+    <div id="v-liste"></div>
+    <div class="vl"><h3>Anomalie</h3><div class="tg" id="v-anom">
+      <button data-a="nonConforme">Senza bollo o firma / non conforme</button>
+      <button data-a="riconoscimento">Segni di riconoscimento</button>
+      <button data-a="cavallo">Unico segno a cavallo</button>
+    </div></div>
+  </div>
+  <div class="card"><h2>Secondo le regole</h2><div id="v-esito"></div></div>
+  <div class="card">
+    <h2>Cosa ha deciso il presidente?</h2>
+    <div class="dec" id="v-dec"></div>
+    <div id="v-confronto"></div>
+    <div class="esito" id="v-inv"></div>
+    <div class="azioni" style="margin-top:10px"><button id="v-nuova">Nuova scheda</button><button class="conf" id="v-conta">Conta nello spoglio</button></div>
+  </div>
+</section>
+<div id="pick2" class="pk" hidden><div class="foglio">
+  <h2 id="q-tit">Scritta nel riquadro</h2><small>Cosa c'è scritto nella riga delle preferenze?</small>
+  <div id="q-corpo"></div>
+  <div class="azioni"><button id="q-no">Annulla</button><span></span></div>
+</div></div>
 <section id="fin">
   <div class="card">
-    <h2>Risultati finali della sezione</h2>
+    <h2>Risultati finali della sezione</h2><small>Copiali dal riepilogo letto dal presidente a fine scrutinio.</small>
     <label><span>Iscritti</span><input type="number" id="f-isc" inputmode="numeric" min="0"></label>
     <label><span>Votanti</span><input type="number" id="f-vot" inputmode="numeric" min="0"></label>
     <div id="f-liste"></div>
@@ -94,10 +163,145 @@ input[type=number]{width:110px;font-size:20px;padding:8px 10px;border:1px solid 
 </section>
 <section id="log">
   <div class="card log"><h2>Invii</h2><div id="l-elenco"><small>Nessun invio.</small></div></div>
-  <div class="card"><small>I dati viaggiano cifrati con la chiave della tua sezione: chi li inoltra non può leggerli. «Ricevuto» compare quando il Mac dell'ufficio li ha registrati. Se manca la rete, l'invio parte da solo appena torna.</small></div>
+  <div class="card"><small>I dati viaggiano cifrati con la chiave della tua sezione: chi li inoltra non può leggerli. «Ricevuto» compare quando il coordinamento li ha registrati. Sono dati non ufficiali: valgono i verbali del seggio. Se manca la rete, l'invio parte da solo appena torna.</small></div>
 </section>
 </main>
 </div>
+<script>
+// Regole di validità della scheda – comuni sino a 15.000 abitanti, primo turno.
+// Trasposizione di MotoreRegole.swift dell'app (fonte: Ministero dell'interno, Pubblicazione n. 2, capp. 25–26 e Allegato A).
+const Rif = {
+  nonConforme: "Art. 64, c. 2, n. 1, T.U. 570/1960 – par. 26.4, n. 1, lett. b",
+  riconoscimento: "Art. 64, c. 2, n. 2, T.U. 570/1960 – par. 25.2",
+  cavallo: "Par. 26.4, n. 1 – Cons. Stato, Sez. V, n. 539/1954",
+  bianca: "Par. 26.6",
+  dueSindaci: "Art. 64, c. 1, T.U. 570/1960 – Allegato A, pag. 266",
+  disgiunto: "Art. 71, c. 5, D.lgs. 267/2000 – Allegato A, pag. 267",
+  soloSimbolo: "Art. 71, c. 5, D.lgs. 267/2000 – Allegato A, pag. 263",
+  soloSindaco: "Art. 6, c. 2, D.P.R. 132/1993 – Allegato A, pag. 263",
+  sindacoESimbolo: "Art. 6, c. 1, D.P.R. 132/1993 – Allegato A, pag. 264",
+  piuContrassegniSenzaPref: "Par. 26.4, n. 1 – Art. 64, c. 1, T.U. 570/1960",
+  piuContrassegniRisolti: "Art. 57, c. 6, T.U. 570/1960 – Allegato A, pag. 266",
+  prefSoloAltroRiquadro: "Cons. Stato, Sez. III, n. 7485/2019 – Allegato A, pag. 267",
+  soloPreferenza: "Art. 5, c. 1, D.P.R. 132/1993 – Allegato A, pag. 268",
+  soloPreferenzaAltroRiquadro: "Art. 64, c. 1, T.U. 570/1960 – Allegato A, pag. 268",
+  prefNumeroSenzaSegno: "Art. 71, c. 5, D.lgs. 267/2000 – Allegato A, pag. 270",
+  prefPiuListe: "Par. 26.4, n. 1 – Art. 64, c. 1, T.U. 570/1960",
+  sindacoTrascritto: "Cons. Stato, Sez. V, n. 5187/2005",
+  prefNumero: "Par. 26.4, n. 2",
+  prefAmbigua: "Art. 57, c. 3, T.U. 570/1960",
+  prefAltraLista: "Art. 57, c. 4, T.U. 570/1960 – Allegato A, pag. 269",
+  prefNonCandidato: "Par. 25.2, nota 19 – Cons. Stato, Sez. V, n. 5742/2004",
+  prefEccedente: "Art. 57, ultimo comma, T.U. 570/1960 – Allegato A, pag. 270",
+  prefStessoSesso: "Art. 71, c. 5, D.lgs. 267/2000 – Allegato A, pagg. 271-272",
+  prefAltroSpazio: "Art. 57, c. 2, T.U. 570/1960 – Allegato A, pag. 265",
+  prefValida: "Art. 71, c. 5, D.lgs. 267/2000"
+};
+
+// liste: [{n, sindaco, cand:[nomi], sessi:"MF..."|undefined}], maxPref: 1 o 2
+// scheda: {sind:[n], simb:[n], prefs:[{riquadro, tipo:'candidato'|'numero'|'ambiguo'|'nonCandidato'|'sindaco', lista, idx}], anom:{nonConforme, riconoscimento, cavallo}}
+function valutaScheda(liste, maxPref, scheda) {
+  const nulla = (motivo, rif, avvisi = []) => ({esito: 'nulla', motivo, rif: [rif], avvisi, prefs: []});
+  const a = scheda.anom || {};
+  if (a.nonConforme) return nulla("Scheda non conforme al modello o priva del bollo della sezione o della firma dello scrutatore.", Rif.nonConforme);
+  if (a.riconoscimento) return nulla("La scheda presenta scritture o segni tali da far ritenere, in modo inoppugnabile, che l'elettore abbia voluto far riconoscere il proprio voto.", Rif.riconoscimento);
+  if (a.cavallo) return nulla("Unico segno tracciato a cavallo di più rettangoli: la volontà dell'elettore non è univoca.", Rif.cavallo);
+
+  const ordine = new Map(liste.map((l, i) => [l.n, i]));
+  const numeri = liste.map(l => l.n);
+  const sind = numeri.filter(n => scheda.sind.includes(n));
+  const simb = numeri.filter(n => scheda.simb.includes(n));
+  const prefs = scheda.prefs.map((p, i) => ({...p, _i: i})).sort((x, y) => (ordine.get(x.riquadro) - ordine.get(y.riquadro)) || (x._i - y._i));
+
+  if (!sind.length && !simb.length && !prefs.length)
+    return {esito: 'bianca', motivo: "Nessuna espressione di voto né segni o tracce di scrittura.", rif: [Rif.bianca], avvisi: [], prefs: []};
+
+  const listaDi = p => p.tipo === 'candidato' ? p.lista : p.tipo === 'sindaco' ? p.riquadro : null;
+  const candPrefs = prefs.filter(p => p.tipo === 'candidato' && listaDi(p) != null);
+
+  if (sind.length > 1) return nulla("Segno di voto su più candidati alla carica di sindaco: la volontà dell'elettore non è univoca.", Rif.dueSindaci);
+
+  let lista = null, motivoLista = '', rifLista = '';
+  const avvisi = [];
+  function risolviPiuContrassegni(segnate) {
+    if (!candPrefs.length)
+      return nulla("Segni di voto su più contrassegni di lista senza preferenze che consentano di individuare la lista prescelta.", Rif.piuContrassegniSenzaPref,
+        ["Se il segno sull'altro contrassegno è un breve segno casuale accanto a un voto inequivoco, il voto può essere salvato (Cons. Stato, Sez. V, n. 289/1960). Decide il presidente, sentiti gli scrutatori."]);
+    const lc = [...new Set(candPrefs.map(listaDi))];
+    if (lc.length > 1) return nulla("Segni su più contrassegni e preferenze per candidati di liste diverse.", Rif.prefPiuListe);
+    const L = lc[0];
+    if (!segnate.includes(L)) return nulla("Segni su più contrassegni e preferenza per un candidato di una lista non segnata.", Rif.prefPiuListe);
+    if (sind.length === 1 && sind[0] !== L) return nulla("Segno su un candidato sindaco e preferenze per candidati di una lista non collegata: voto disgiunto non consentito.", Rif.disgiunto);
+    if (candPrefs.some(p => p.riquadro === L)) {
+      lista = L; motivoLista = "Più contrassegni segnati, ma le preferenze riguardano candidati di una sola delle liste votate: il voto va a quella lista e al candidato sindaco collegato."; rifLista = Rif.piuContrassegniRisolti; return null;
+    }
+    return nulla("Più contrassegni segnati e preferenza scritta solo nel riquadro di un'altra lista: incertezza insuperabile sulla volontà dell'elettore.", Rif.prefSoloAltroRiquadro);
+  }
+
+  if (sind.length === 1) {
+    const s = sind[0], altri = simb.filter(n => n !== s);
+    if (!altri.length) {
+      lista = s;
+      if (simb.includes(s)) { motivoLista = "Segno sul candidato sindaco e sul contrassegno della lista collegata."; rifLista = Rif.sindacoESimbolo }
+      else { motivoLista = "Segno sul solo candidato sindaco: vale anche come voto alla lista collegata."; rifLista = Rif.soloSindaco }
+    } else if (!simb.includes(s)) {
+      return nulla("Voto per un candidato sindaco e per una lista non collegata (voto disgiunto), non consentito nei comuni sino a 15.000 abitanti.", Rif.disgiunto);
+    } else { const r = risolviPiuContrassegni(simb); if (r) return r }
+  } else if (simb.length === 1) {
+    lista = simb[0]; motivoLista = "Segno sul contrassegno di lista: il voto vale per la lista e per il candidato sindaco collegato."; rifLista = Rif.soloSimbolo;
+  } else if (simb.length > 1) {
+    const r = risolviPiuContrassegni(simb); if (r) return r;
+  } else {
+    const utili = prefs.filter(p => listaDi(p) != null);
+    if (!utili.length) return nulla("Nessun segno di voto e preferenza non valida (numero o nome non riconducibile): non è possibile attribuire il voto ad alcuna lista o candidato sindaco.", Rif.prefNumeroSenzaSegno);
+    const lc = [...new Set(utili.map(listaDi))];
+    if (lc.length > 1) return nulla("Preferenze per candidati di liste diverse senza segno di voto.", Rif.prefPiuListe);
+    const L = lc[0];
+    if (!utili.some(p => p.riquadro === L)) return nulla("Preferenza scritta nel riquadro di una lista diversa da quella del candidato, senza segno di voto: scheda contraddittoria.", Rif.soloPreferenzaAltroRiquadro);
+    lista = L;
+    if (utili.every(p => p.tipo === 'sindaco')) {
+      motivoLista = "Nome del candidato sindaco trascritto nella riga della preferenza: conferma del voto al sindaco e alla lista collegata."; rifLista = Rif.sindacoTrascritto;
+      avvisi.push("Caso giurisprudenziale: verificare che la scritta non sia un segno di riconoscimento.");
+    } else { motivoLista = "Nessun segno sul contrassegno, ma preferenza nel riquadro della lista del candidato: il voto va alla lista e al sindaco collegato."; rifLista = Rif.soloPreferenza }
+  }
+  if (lista == null) return nulla("Non è possibile individuare la lista votata.", Rif.prefPiuListe);
+
+  // preferenze per la lista votata
+  const esiti = [], valide = [], visti = new Set();
+  let decisione = false;
+  const nomeCand = p => { const l = liste.find(x => x.n === p.lista); return l ? l.cand[p.idx - 1] : '?' };
+  const sesso = p => { const l = liste.find(x => x.n === p.lista); return l && l.sessi ? l.sessi[p.idx - 1] : null };
+  for (const p of prefs) {
+    const d = {sindaco: 'Nome del candidato sindaco', numero: 'Numero al posto del cognome', ambiguo: 'Cognome che vale per più candidati', nonCandidato: 'Nome di un non candidato'}[p.tipo] || nomeCand(p);
+    if (p.tipo === 'sindaco') {
+      esiti.push({d, stato: 'non conteggiata', motivo: "Nome del candidato sindaco: conferma del voto, non è una preferenza.", rif: Rif.sindacoTrascritto});
+      if (p.riquadro !== lista) avvisi.push("Nome di un candidato sindaco scritto nel riquadro di un'altra lista: valutare l'univocità del voto.");
+    } else if (p.tipo === 'numero') esiti.push({d, stato: 'nulla', motivo: "Preferenza espressa con un numero anziché con il cognome.", rif: Rif.prefNumero});
+    else if (p.tipo === 'ambiguo') esiti.push({d, stato: 'nulla', motivo: "Il cognome non distingue il candidato da altri della stessa lista (omonimia).", rif: Rif.prefAmbigua});
+    else if (p.tipo === 'nonCandidato') {
+      decisione = true;
+      esiti.push({d, stato: 'inefficace', motivo: "Nome che non corrisponde ad alcun candidato.", rif: Rif.prefNonCandidato});
+      avvisi.push("Nome non corrispondente ad alcun candidato: per la giurisprudenza prevalente è segno di riconoscimento (scheda nulla), salvo che si tratti di un errore dovuto a ignoranza. Decide il presidente, sentiti gli scrutatori.");
+    } else {
+      const id = p.lista + '.' + p.idx;
+      if (p.lista !== lista) { esiti.push({d, stato: 'inefficace', motivo: "Candidato compreso in una lista diversa da quella votata.", rif: Rif.prefAltraLista}); continue }
+      if (visti.has(id)) { esiti.push({d, stato: 'non conteggiata', motivo: "Stesso candidato già indicato: la preferenza si conta una sola volta.", rif: Rif.prefAltroSpazio}); continue }
+      visti.add(id);
+      const nota = p.riquadro !== lista ? " Scritta in un riquadro diverso, ma riferita a un candidato della lista votata: è efficace." : "";
+      const s = sesso(p);
+      if (!valide.length) { valide.push({id, s}); esiti.push({d, id, stato: 'valida', motivo: "Preferenza valida." + nota, rif: p.riquadro !== lista ? Rif.prefAltroSpazio : Rif.prefValida}) }
+      else if (maxPref === 1 || valide.length >= 2) esiti.push({d, stato: 'nulla', motivo: `Preferenza in eccedenza rispetto al numero consentito (${maxPref}).`, rif: Rif.prefEccedente});
+      else if (s && valide[0].s && s === valide[0].s) esiti.push({d, stato: 'nulla', motivo: "Annullata: candidato dello stesso sesso di quello indicato per primo.", rif: Rif.prefStessoSesso});
+      else {
+        if (!s || !valide[0].s) avvisi.push("Sesso dei candidati non disponibile: controlla che le due preferenze siano per un uomo e una donna, altrimenti la seconda è nulla.");
+        valide.push({id, s}); esiti.push({d, id, stato: 'valida', motivo: "Seconda preferenza valida: candidato di sesso diverso dal primo." + nota, rif: Rif.prefStessoSesso});
+      }
+    }
+  }
+  const rif = [rifLista]; for (const e of esiti) if (e.stato !== 'valida' && !rif.includes(e.rif)) rif.push(e.rif);
+  return {esito: 'valida', lista, motivo: motivoLista, rif, avvisi, prefs: esiti, valide: valide.map(v => v.id), decisione};
+}
+</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -124,11 +328,12 @@ else start();
 function start() {
   $('app').hidden = false;
   $('titolo').textContent = 'Sezione n. ' + cfg.s;
-  $('sotto').textContent = 'Comune di ' + cfg.c + ' · comunicazioni all\'ufficio elettorale';
+  $('sotto').textContent = 'Comune di ' + cfg.c + ' · rilevazioni del rappresentante di lista';
   const P = 'sez' + cfg.s + ':' + cfg.g.r + cfg.g.n + ':';
   const API = `https://api.github.com/repos/${cfg.g.o}/${cfg.g.r}/issues/${cfg.g.n}`;
   const H = {'Authorization': 'Bearer ' + cfg.g.t, 'Accept': 'application/vnd.github+json'};
-  const liste = cfg.l.map(([n, nome, sindaco, cand]) => ({n, nome, sindaco, cand}));
+  const liste = cfg.l.map(([n, nome, sindaco, cand, sessi]) => ({n, nome, sindaco, cand, sessi}));
+  const maxPref = cfg.p || 2;
   let chiave = null;
   const pronta = crypto.subtle.importKey('raw', b64u.dec(cfg.k), 'AES-GCM', false, ['encrypt']).then(k => chiave = k);
 
@@ -160,11 +365,61 @@ function start() {
   // spoglio con contatori
   const voci = [...liste.map(l => ({k: 'l' + l.n, t: `Lista ${l.n} – ${l.sindaco}`, s: l.nome})), {k: 'b', t: 'Schede bianche'}, {k: 'n', t: 'Schede nulle'}, {k: 'c', t: 'Contestate non assegnate'}];
   let conta = mem.get(P + 'conta', {});
+  const pref = mem.get(P + 'pref', {});
+  const totPref = () => Object.values(pref).reduce((a, b) => a + (+b || 0), 0);
+  function aggiornaPref() {
+    $('p-pref').textContent = totPref() ? `Preferenze registrate: ${totPref()}` : '';
+    for (const [k, v] of Object.entries(pref)) { const e = $('r-' + k.replace('.', '-')); if (e) e.value = v || '' }
+  }
   $('p-liste').innerHTML = voci.map(x => `<label><span>${esc(x.t)}${x.s ? '<br><small>' + esc(x.s) + '</small>' : ''}</span><span class="cont" style="flex:none"><button data-m="${x.k}">−</button><input type="number" inputmode="numeric" id="p-${x.k}" min="0"><button class="piu" data-p="${x.k}">+</button></span></label>`).join('');
   const aggiornaConta = () => { for (const x of voci) $('p-' + x.k).value = conta[x.k] || 0; $('p-tot').textContent = voci.reduce((s, x) => s + (conta[x.k] || 0), 0); mem.set(P + 'conta', conta) };
+  let storia = mem.get(P + 'storia', []);
+  const salvaStoria = () => { if (storia.length > 300) storia = storia.slice(-300); mem.set(P + 'storia', storia) };
+  $('p-chiedi').checked = mem.get(P + 'chiedi', true);
+  $('p-chiedi').onchange = e => mem.set(P + 'chiedi', e.target.checked);
+  function registra(k, prefs) {
+    conta[k] = (conta[k] || 0) + 1;
+    for (const x of prefs) pref[x] = (+pref[x] || 0) + 1;
+    storia.push({k, p: prefs}); salvaStoria(); mem.set(P + 'pref', pref);
+    aggiornaConta(); aggiornaPref();
+    try { navigator.vibrate && navigator.vibrate(25) } catch {}
+  }
+  $('p-annulla').onclick = () => {
+    const u = storia.pop(); if (!u) return;
+    conta[u.k] = Math.max(0, (conta[u.k] || 0) - 1);
+    for (const x of u.p) pref[x] = Math.max(0, (+pref[x] || 0) - 1);
+    salvaStoria(); mem.set(P + 'pref', pref); aggiornaConta(); aggiornaPref();
+  };
+  // scelta rapida delle preferenze
+  let lista = null, scelti = [];
+  function apri(l) {
+    lista = l; scelti = [];
+    $('k-tit').textContent = `Lista ${l.n} – ${l.sindaco}`;
+    $('k-sot').textContent = `${l.nome} · tocca fino a ${maxPref} candidati (sesso diverso), oppure Conferma senza preferenze`;
+    $('k-griglia').innerHTML = l.cand.map((c, j) => `<button data-c="${j + 1}"><b>${j + 1}</b> ${esc(c)}</button>`).join('');
+    $('k-ok').textContent = 'Solo lista';
+    $('pick').hidden = false;
+  }
+  const chiudi = () => { $('pick').hidden = true; lista = null };
+  $('k-griglia').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const c = b.dataset.c, i = scelti.indexOf(c);
+    if (i >= 0) scelti.splice(i, 1); else scelti.push(c);
+    for (const x of $('k-griglia').children) x.classList.toggle('on', scelti.includes(x.dataset.c));
+    $('k-ok').textContent = scelti.length ? `Conferma (${scelti.length})` : 'Solo lista';
+    if (scelti.length >= maxPref) setTimeout(() => $('k-ok').click(), 180);
+  };
+  $('k-ok').onclick = () => { if (!lista) return; registra('l' + lista.n, scelti.map(c => lista.n + '.' + c)); chiudi() };
+  $('k-no').onclick = chiudi;
+  $('pick').onclick = e => { if (e.target.id === 'pick') chiudi() };
   $('p-liste').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    const k = b.dataset.p || b.dataset.m; conta[k] = Math.max(0, (conta[k] || 0) + (b.dataset.p ? 1 : -1)); aggiornaConta();
+    if (b.dataset.p) {
+      const l = liste.find(x => 'l' + x.n === b.dataset.p);
+      if (l && $('p-chiedi').checked) return apri(l);
+      return registra(b.dataset.p, []);
+    }
+    const k = b.dataset.m; conta[k] = Math.max(0, (conta[k] || 0) - 1); aggiornaConta();
   };
   $('p-liste').onchange = e => { const k = e.target.id.slice(2); conta[k] = Math.max(0, +e.target.value || 0); aggiornaConta() };
   aggiornaConta();
@@ -173,7 +428,89 @@ function start() {
     const sc = voci.reduce((s, x) => s + (conta[x.k] || 0), 0);
     if (!sc) return esito('p-esito', 'Nessuna scheda contata.', 'err');
     invia({t: 'parziale', sc, ...spoglio(conta)}, 'p-esito');
+    const p = {}; for (const [k, v] of Object.entries(pref)) if (+v) p[k] = +v;
+    const firma = JSON.stringify(p);
+    if (Object.keys(p).length && firma !== mem.get(P + 'prefInviate', '')) { mem.set(P + 'prefInviate', firma); invia({t: 'preferenze', p}, 'p-esito2') }
   };
+
+  // verifica della scheda
+  let sch = {sind: [], simb: [], prefs: [], anom: {}}, decisa = null, ultimoEsito = null, riqAperto = null;
+  function disegnaVerifica() {
+    $('v-liste').innerHTML = liste.map(l => `<div class="vl"><h3>Lista ${l.n} – ${esc(l.nome)}</h3>
+      <div class="tg"><button data-t="sind" data-n="${l.n}" class="${sch.sind.includes(l.n) ? 'on' : ''}">Segno sul sindaco ${esc(l.sindaco.split(' ')[0])}</button>
+      <button data-t="simb" data-n="${l.n}" class="${sch.simb.includes(l.n) ? 'on' : ''}">Segno sul contrassegno</button>
+      <button data-t="add" data-n="${l.n}">+ Scritta nelle righe</button></div>
+      <div>${sch.prefs.map((p, i) => p.riquadro === l.n ? `<span class="chip">${esc(descr(p))}<button data-del="${i}">×</button></span>` : '').join('')}</div></div>`).join('');
+    for (const b of $('v-anom').children) b.classList.toggle('on', !!sch.anom[b.dataset.a]);
+    const r = ultimoEsito = valutaScheda(liste, maxPref, sch);
+    const nomeL = n => { const l = liste.find(x => x.n === n); return l ? `Lista ${n} – ${l.sindaco}` : 'lista ' + n };
+    const titolo = r.esito === 'valida' ? 'VALIDA · ' + nomeL(r.lista) : r.esito === 'nulla' ? 'NULLA' : 'BIANCA';
+    const statoCl = {valida: 'ok', nulla: 'err', inefficace: 'warn', 'non conteggiata': 'warn'};
+    $('v-esito').innerHTML = `<div class="verd ${r.esito}"><b class="big">${esc(titolo)}</b>${esc(r.motivo)}
+      ${r.prefs.length ? '<ul>' + r.prefs.map(p => `<li><b>${esc(p.d)}</b>: <span class="${statoCl[p.stato]}">${esc(p.stato)}</span> – ${esc(p.motivo)}</li>`).join('') + '</ul>' : ''}
+      ${r.avvisi.length ? '<ul>' + r.avvisi.map(a => `<li class="warn">${esc(a)}</li>`).join('') + '</ul>' : ''}
+      <div class="rif">${r.rif.map(esc).join(' · ')}</div></div>`;
+    $('v-dec').innerHTML = [...liste.map(l => [String(l.n), 'Valida lista ' + l.n]), ['nulla', 'Nulla'], ['bianca', 'Bianca']]
+      .map(([k, t]) => `<button data-d="${k}" class="${decisa === k ? 'on' : ''}">${t}</button>`).join('');
+    confronta();
+  }
+  const descr = p => p.tipo === 'candidato' ? (liste.find(l => l.n === p.lista)?.cand[p.idx - 1] || '?') + (p.lista !== p.riquadro ? ` (lista ${p.lista})` : '')
+    : {numero: 'Un numero', ambiguo: 'Cognome di più candidati', nonCandidato: 'Nome di un non candidato', sindaco: 'Nome del candidato sindaco'}[p.tipo];
+  const esitoChiave = r => r.esito === 'valida' ? String(r.lista) : r.esito;
+  function riassunto() {
+    const r = ultimoEsito, segni = [];
+    for (const n of sch.sind) segni.push('segno sul sindaco della lista ' + n);
+    for (const n of sch.simb) segni.push('segno sul contrassegno della lista ' + n);
+    for (const p of sch.prefs) segni.push(`riga preferenze lista ${p.riquadro}: ${descr(p)}`);
+    for (const [k, v] of Object.entries(sch.anom)) if (v) segni.push({nonConforme: 'scheda non conforme o senza bollo/firma', riconoscimento: 'segni di riconoscimento', cavallo: 'segno a cavallo'}[k]);
+    return `Scheda: ${segni.join('; ') || 'nessun segno'}. Decisione del presidente: ${decisa === 'nulla' ? 'nulla' : decisa === 'bianca' ? 'bianca' : 'valida per la lista ' + decisa}. Secondo le regole: ${r.esito === 'valida' ? 'valida per la lista ' + r.lista : r.esito} – ${r.motivo} (${r.rif[0]}).`;
+  }
+  function confronta() {
+    const c = $('v-confronto');
+    if (!decisa) { c.innerHTML = ''; return }
+    if (decisa === esitoChiave(ultimoEsito)) {
+      c.innerHTML = '<div class="okbox">✓ La decisione del presidente coincide con le regole.' + (ultimoEsito.avvisi.length ? ' Leggi comunque gli avvisi sopra.' : '') + '</div>';
+    } else {
+      c.innerHTML = `<div class="alert"><b>Possibile contestazione.</b> Il presidente ha deciso «${esc(decisa === 'nulla' || decisa === 'bianca' ? decisa : 'valida lista ' + decisa)}», le regole indicano «${esc(ultimoEsito.esito === 'valida' ? 'valida lista ' + ultimoEsito.lista : ultimoEsito.esito)}».
+        <br><small>Puoi chiedere che la scheda sia considerata contestata e che la tua dichiarazione sia messa a verbale; sull'assegnazione decide provvisoriamente il presidente, sentiti gli scrutatori (${Rif.decisionePresidente || 'art. 54 T.U. 570/1960'}).</small>
+        <button class="invia" id="v-segnala" style="background:var(--err)">Segnala la contestazione al coordinamento</button></div>`;
+      $('v-segnala').onclick = () => invia({t: 'contestazione', x: riassunto()}, 'v-inv');
+    }
+  }
+  Rif.decisionePresidente = "art. 54 T.U. 570/1960";
+  $('v-liste').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.del != null) { sch.prefs.splice(+b.dataset.del, 1); return disegnaVerifica() }
+    const n = +b.dataset.n;
+    if (b.dataset.t === 'add') return apriScritta(n);
+    const arr = sch[b.dataset.t], i = arr.indexOf(n); if (i >= 0) arr.splice(i, 1); else arr.push(n);
+    disegnaVerifica();
+  };
+  $('v-anom').onclick = e => { const b = e.target.closest('button'); if (!b) return; sch.anom[b.dataset.a] = !sch.anom[b.dataset.a]; disegnaVerifica() };
+  $('v-dec').onclick = e => { const b = e.target.closest('button'); if (!b) return; decisa = decisa === b.dataset.d ? null : b.dataset.d; disegnaVerifica() };
+  $('v-nuova').onclick = () => { sch = {sind: [], simb: [], prefs: [], anom: {}}; decisa = null; $('v-inv').innerHTML = ''; disegnaVerifica() };
+  $('v-conta').onclick = () => {
+    const d = decisa || esitoChiave(ultimoEsito);
+    if (d === 'nulla') registra('n', []); else if (d === 'bianca') registra('b', []);
+    else registra('l' + d, ultimoEsito.esito === 'valida' && String(ultimoEsito.lista) === d ? ultimoEsito.valide : []);
+    $('v-inv').innerHTML = `<span class="ok">Contata nello spoglio come ${d === 'nulla' || d === 'bianca' ? d : 'voto alla lista ' + d}.</span>`;
+    sch = {sind: [], simb: [], prefs: [], anom: {}}; decisa = null; setTimeout(disegnaVerifica, 1200);
+  };
+  function apriScritta(riq) {
+    riqAperto = riq;
+    $('q-tit').textContent = `Scritta nelle righe della lista ${riq}`;
+    $('q-corpo').innerHTML = liste.map(l => `<h3 style="margin:10px 0 4px;font-size:15px">Candidati lista ${l.n}</h3><div class="griglia">${l.cand.map((c, j) => `<button data-l="${l.n}" data-c="${j + 1}"><b>${j + 1}</b> ${esc(c)}</button>`).join('')}</div>`).join('')
+      + `<h3 style="margin:10px 0 4px;font-size:15px">Altro</h3><div class="griglia">${[['sindaco', 'Nome del candidato sindaco'], ['numero', 'Un numero'], ['ambiguo', 'Cognome di più candidati'], ['nonCandidato', 'Nome di un non candidato']].map(([k, t]) => `<button data-k="${k}">${t}</button>`).join('')}</div>`;
+    $('pick2').hidden = false;
+  }
+  $('q-corpo').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    sch.prefs.push(b.dataset.k ? {riquadro: riqAperto, tipo: b.dataset.k} : {riquadro: riqAperto, tipo: 'candidato', lista: +b.dataset.l, idx: +b.dataset.c});
+    $('pick2').hidden = true; disegnaVerifica();
+  };
+  $('q-no').onclick = () => $('pick2').hidden = true;
+  $('pick2').onclick = e => { if (e.target.id === 'pick2') $('pick2').hidden = true };
+  disegnaVerifica();
 
   // finali
   $('f-liste').innerHTML = voci.map(x => `<label><span>${esc(x.t)}</span><input type="number" inputmode="numeric" id="f-${x.k}" min="0"></label>`).join('');
@@ -187,9 +524,8 @@ function start() {
 
   // preferenze
   $('r-liste').innerHTML = liste.map(l => `<div class="lista"><h3>Lista ${l.n} – ${esc(l.nome)}</h3>${l.cand.map((c, j) => `<label><span>${j + 1}. ${esc(c)}</span><input type="number" inputmode="numeric" id="r-${l.n}-${j + 1}" min="0"></label>`).join('')}</div>`).join('');
-  const pref = mem.get(P + 'pref', {});
-  for (const [k, v] of Object.entries(pref)) { const e = $('r-' + k.replace('.', '-')); if (e) e.value = v }
-  $('r-liste').oninput = e => { const k = e.target.id.slice(2).replace('-', '.'); pref[k] = e.target.value; mem.set(P + 'pref', pref) };
+  aggiornaPref();
+  $('r-liste').oninput = e => { const k = e.target.id.slice(2).replace('-', '.'); pref[k] = +e.target.value || 0; mem.set(P + 'pref', pref); aggiornaPref() };
   $('r-invia').onclick = () => {
     const p = {}; for (const l of liste) l.cand.forEach((_, j) => { const v = +$(`r-${l.n}-${j + 1}`).value; if (v) p[`${l.n}.${j + 1}`] = v });
     if (!Object.keys(p).length) return esito('r-esito', 'Nessuna preferenza inserita.', 'err');
@@ -204,7 +540,7 @@ function start() {
     coda.push({m: m.m, tipo: dati.t, ts: m.ts, stato: 'in coda', dati: m, e: idEsito}); mem.set(P + 'coda', coda);
     esito(idEsito, 'Invio in corso…', 'warn', nota);
     const ok = await spedisci(coda[coda.length - 1]);
-    esito(idEsito, ok ? 'Inviato alle ' + ora2() + '. Attendo la conferma del Mac…' : 'Niente rete: resta in coda e riparte da solo.', ok ? 'warn' : 'err', nota);
+    esito(idEsito, ok ? 'Inviato alle ' + ora2() + '. Attendo la conferma del coordinamento…' : 'Niente rete: resta in coda e riparte da solo.', ok ? 'warn' : 'err', nota);
     $(idEsito).dataset.m = m.m;
     // controlli ravvicinati per la conferma
     for (const t of [4000, 9000, 15000, 25000]) setTimeout(giro, t);
@@ -233,7 +569,7 @@ function start() {
         for (const x of attesa) if (ricevuti.has(cfg.s + ':' + x.m)) {
           x.stato = 'ricevuto';
           const el = x.e && $(x.e);
-          if (el && el.dataset.m === x.m) { el.innerHTML = '<span class="ok">✓ Ricevuto dal Mac dell\'ufficio alle ' + ora2() + '</span>'; try { navigator.vibrate && navigator.vibrate(80) } catch {} }
+          if (el && el.dataset.m === x.m) { el.innerHTML = '<span class="ok">✓ Ricevuto dal coordinamento alle ' + ora2() + '</span>'; try { navigator.vibrate && navigator.vibrate(80) } catch {} }
         }
         mem.set(P + 'coda', coda);
       } catch {}
@@ -241,7 +577,7 @@ function start() {
     if (document.querySelector('#log.on')) disegnaLog();
   }
   function disegnaLog() {
-    const nomi = {affluenza: 'Affluenza', parziale: 'Spoglio parziale', finale: 'Risultati finali', preferenze: 'Preferenze'};
+    const nomi = {affluenza: 'Affluenza', parziale: 'Spoglio parziale', finale: 'Risultati finali', preferenze: 'Preferenze', contestazione: 'Contestazione'};
     const st = {'in coda': ['In coda', 'warn'], inviato: ['Inviato', 'warn'], ricevuto: ['Ricevuto ✓', 'ok']};
     $('l-elenco').innerHTML = coda.length ? coda.slice().reverse().map(x => `<div><span>${new Date(x.ts).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})} · ${nomi[x.tipo] || esc(x.tipo)}${x.dati.o ? ' ore ' + esc(x.dati.o) : ''}</span><span class="${st[x.stato][1]}">${st[x.stato][0]}</span></div>`).join('') : '<small>Nessun invio.</small>';
   }
