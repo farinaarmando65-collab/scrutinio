@@ -201,11 +201,15 @@ function start() {
   function esito(id, t, cl, extra) { $(id).innerHTML = `<span class="${cl}">${esc(t)}</span>${extra ? '<br><span class="warn">' + esc(extra) + '</span>' : ''}` }
   async function invia(dati, idEsito, nota) {
     const m = {m: b64u.enc(crypto.getRandomValues(new Uint8Array(9))), ts: Date.now(), ...dati};
-    coda.push({m: m.m, tipo: dati.t, ts: m.ts, stato: 'in coda', dati: m}); mem.set(P + 'coda', coda);
+    coda.push({m: m.m, tipo: dati.t, ts: m.ts, stato: 'in coda', dati: m, e: idEsito}); mem.set(P + 'coda', coda);
     esito(idEsito, 'Invio in corso…', 'warn', nota);
     const ok = await spedisci(coda[coda.length - 1]);
-    esito(idEsito, ok ? 'Inviato alle ' + new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'}) + '. Attendo la conferma del Mac…' : 'Niente rete: resta in coda e riparte da solo.', ok ? 'ok' : 'warn', nota);
+    esito(idEsito, ok ? 'Inviato alle ' + ora2() + '. Attendo la conferma del Mac…' : 'Niente rete: resta in coda e riparte da solo.', ok ? 'warn' : 'err', nota);
+    $(idEsito).dataset.m = m.m;
+    // controlli ravvicinati per la conferma
+    for (const t of [4000, 9000, 15000, 25000]) setTimeout(giro, t);
   }
+  const ora2 = () => new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
   async function spedisci(x) {
     try {
       await pronta;
@@ -226,7 +230,11 @@ function start() {
         const r = await fetch(API + '/comments?per_page=100&since=' + da, {headers: H, cache: 'no-store'});
         const commenti = r.ok ? await r.json() : [];
         const ricevuti = new Set(commenti.filter(c => (c.body || '').startsWith('OK ')).flatMap(c => c.body.slice(3).split(',')));
-        for (const x of attesa) if (ricevuti.has(cfg.s + ':' + x.m)) x.stato = 'ricevuto';
+        for (const x of attesa) if (ricevuti.has(cfg.s + ':' + x.m)) {
+          x.stato = 'ricevuto';
+          const el = x.e && $(x.e);
+          if (el && el.dataset.m === x.m) { el.innerHTML = '<span class="ok">✓ Ricevuto dal Mac dell\'ufficio alle ' + ora2() + '</span>'; try { navigator.vibrate && navigator.vibrate(80) } catch {} }
+        }
         mem.set(P + 'coda', coda);
       } catch {}
     }
@@ -237,7 +245,7 @@ function start() {
     const st = {'in coda': ['In coda', 'warn'], inviato: ['Inviato', 'warn'], ricevuto: ['Ricevuto ✓', 'ok']};
     $('l-elenco').innerHTML = coda.length ? coda.slice().reverse().map(x => `<div><span>${new Date(x.ts).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})} · ${nomi[x.tipo] || esc(x.tipo)}${x.dati.o ? ' ore ' + esc(x.dati.o) : ''}</span><span class="${st[x.stato][1]}">${st[x.stato][0]}</span></div>`).join('') : '<small>Nessun invio.</small>';
   }
-  setInterval(giro, 15000); addEventListener('online', giro); giro();
+  setInterval(giro, 10000); addEventListener('online', giro); giro();
 }
 }
 </script>
