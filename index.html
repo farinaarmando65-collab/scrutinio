@@ -118,14 +118,16 @@ if (h.startsWith('c=')) {
   try { cfg = JSON.parse(new TextDecoder().decode(b64u.dec(h.slice(2)))); mem.set('cfg', cfg) } catch {}
 }
 if (!cfg) cfg = mem.get('cfg', null);
-if (!cfg || !cfg.t || !cfg.k) { $('senza').hidden = false }
+if (!cfg || !cfg.g || !cfg.k) { $('senza').hidden = false }
 else start();
 
 function start() {
   $('app').hidden = false;
   $('titolo').textContent = 'Sezione n. ' + cfg.s;
   $('sotto').textContent = 'Comune di ' + cfg.c + ' · comunicazioni all\'ufficio elettorale';
-  const P = 'sez' + cfg.s + ':' + cfg.t + ':';
+  const P = 'sez' + cfg.s + ':' + cfg.g.r + cfg.g.n + ':';
+  const API = `https://api.github.com/repos/${cfg.g.o}/${cfg.g.r}/issues/${cfg.g.n}`;
+  const H = {'Authorization': 'Bearer ' + cfg.g.t, 'Accept': 'application/vnd.github+json'};
   const liste = cfg.l.map(([n, nome, sindaco, cand]) => ({n, nome, sindaco, cand}));
   let chiave = null;
   const pronta = crypto.subtle.importKey('raw', b64u.dec(cfg.k), 'AES-GCM', false, ['encrypt']).then(k => chiave = k);
@@ -209,7 +211,7 @@ function start() {
       await pronta;
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, chiave, new TextEncoder().encode(JSON.stringify(x.dati))));
-      const r = await fetch('https://ntfy.sh/' + cfg.t, {method: 'POST', body: JSON.stringify({s: cfg.s, i: b64u.enc(iv), d: b64u.enc(ct)})});
+      const r = await fetch(API + '/comments', {method: 'POST', headers: H, body: JSON.stringify({body: JSON.stringify({i: b64u.enc(iv), d: b64u.enc(ct)})})});
       if (!r.ok) throw 0;
       if (x.stato === 'in coda') x.stato = 'inviato';
       mem.set(P + 'coda', coda); return true;
@@ -220,9 +222,10 @@ function start() {
     const attesa = coda.filter(x => x.stato === 'inviato');
     if (attesa.length) {
       try {
-        const r = await fetch('https://ntfy.sh/' + cfg.t + '-ok/json?poll=1&since=12h');
-        const righe = (await r.text()).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l) } catch { return null } }).filter(Boolean);
-        const ricevuti = new Set(righe.flatMap(o => (o.message || '').split(',')));
+        const da = new Date(Math.min(...attesa.map(x => x.ts)) - 120000).toISOString();
+        const r = await fetch(API + '/comments?per_page=100&since=' + da, {headers: H, cache: 'no-store'});
+        const commenti = r.ok ? await r.json() : [];
+        const ricevuti = new Set(commenti.filter(c => (c.body || '').startsWith('OK ')).flatMap(c => c.body.slice(3).split(',')));
         for (const x of attesa) if (ricevuti.has(cfg.s + ':' + x.m)) x.stato = 'ricevuto';
         mem.set(P + 'coda', coda);
       } catch {}
